@@ -21,6 +21,7 @@ def strToTokenList(s):
       return empty()
     if s[i] == ' ':
       return cons(LL(s[:i]), strToTokenList(s[i+1:]))
+    return strToTokenList(s[i+1:])
   return sTTHelper(0)
 
 
