@@ -16,7 +16,12 @@ def strToTokenList(s):
     strToTokenList("add      -2\n\n   \t4") 
         -> LL("add", "-2", "4")
   '''
-  pass
+  def sTTHelper(i):
+    if i >= len(s):
+      return empty()
+    if s[i] == ' ':
+      return cons(LL(s[:i]), strToTokenList(s[i+1:]))
+  return sTTHelper(0)
 
 
 def isIdentifier(s):
