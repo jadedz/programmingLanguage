@@ -16,13 +16,35 @@ def strToTokenList(s):
     strToTokenList("add      -2\n\n   \t4") 
         -> LL("add", "-2", "4")
   '''
-  def sTTHelper(i):
+  concat = lambda l1, l2: foldr(l1, cons, l2)
+
+  def sTTHelper(start, i, asf):
+    '''
+    STTHelper goes through each character in s, starting at index i,
+      determines if theres a space, and returns a LList of each valid
+      word [start:i] in s with no spaces
+
+    start - int
+    i - int
+    asf - LList of str
+    returs - LList of str
+
+    Examples:
+      s = 'try me \tbud'
+      sTTHelper(0,0,LL()) -> LL('try', 'me', 'bud')
+      sTTHelper(4,5,LL('try')) -> LL('try', 'me', 'bud')
+    '''
     if i >= len(s):
-      return empty()
-    if s[i] == ' ':
-      return cons(LL(s[:i]), strToTokenList(s[i+1:]))
-    return strToTokenList(s[i+1:])
-  return sTTHelper(0)
+      if start < i:
+        return concat(asf, LL(s[start:i])) #captures last case if no space at end
+      return asf
+    if s[i] == ' ' or s[i] == '\n' or s[i]== '\t': #splits when space
+      if start < i:
+        return sTTHelper(i+1, i+1, concat(asf,LL(s[start:i]))) #new start jumps past space, < indicates [start != i != space] there4 previous word just ended and captured
+      return sTTHelper(i+1, i+1, asf) # if start == i, previous char was a space and not captured
+    return sTTHelper(start, i+1, asf) #normal word: move i forward, keep start
+  
+  return sTTHelper(0,0, empty())
 
 
 def isIdentifier(s):
@@ -39,7 +61,15 @@ def isIdentifier(s):
     isIdentifier("add") -> False
     isIdentifier("xDIM") -> True
   '''
-  pass
+  keywords = LL('add', 'sub', 'mul', 'div')
+  if s == '':
+    return False
+  if not (s[0] >= 'a' and s[0] <= 'z'):
+    return False
+  for char in s:
+    if not ((char >= 'a' and char <= 'z') or (char >= 'A' and char <= 'Z')):
+      return False
+  return not foldr(keywords, lambda x,found: s == x or found, False) #true if keyword found
 
 
 '''
@@ -137,6 +167,7 @@ def main():
             strToTokenList, "mul add -3 5 sub 1 -4 ")
   testExact("tList2", LL("add", "-2", "4"),
             strToTokenList, "add      -2\n\n   \t4")
+  testExact("tList3", LL('try', 'me', 'bud'), strToTokenList, 'try me bud')
 
   testExact("isID1", True, isIdentifier, "foo")
   testExact("isID2", False, isIdentifier, "Foo")
