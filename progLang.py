@@ -27,7 +27,7 @@ def strToTokenList(s):
     start - int
     i - int
     asf - LList of str
-    returs - LList of str
+    returns - LList of str
 
     Examples:
       s = 'try me \tbud'
@@ -112,7 +112,7 @@ def isOperator(o):
   '''
   returns true if given string is an operator
 
-  s - str
+  o - str
   returns - bool
 
   Examples:
@@ -277,6 +277,7 @@ def main():
 
   testExact("lookup1", 5, lookup, "x", LL(LL("a", 3), LL("x", 5)))
   testExact('lookup2', 2, lookup, 5, LL(LL(1,5),LL(5,2)))
+  testExact('lokup3', None, lookup, 'x', LL(LL('z',2,),LL(2,1)))
 
   
   fimplProg1 = "mul add -3 5 sub 1 -4 "
