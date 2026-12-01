@@ -86,6 +86,17 @@ An Operator is one of:
 '''
 
 def isIntStr(n):
+  '''
+  isIntStr returns true if n is an interger
+
+  n - str
+  returns - bool
+
+  Examples:
+  isIntStr('-9') -> True
+  isIntStr('55555') -> True
+  isIntStr('') -> False
+  '''
   if n == '':
     return False
   if n[0] == '-':
@@ -93,9 +104,23 @@ def isIntStr(n):
   if n == '':
     return False
   for char in n:
-    if not (char >= 0 and char <= 9):
+    if not (char >= '0' and char <= '9'):
       return False
   return True
+
+def isOperator(o):
+  '''
+  returns true if given string is an operator
+
+  s - str
+  returns - bool
+
+  Examples:
+  isOperator('add') -> True
+  isOperator('lol') -> False
+  '''
+  operator = LL('add', 'sub', 'mul', 'div')
+  return foldr(operator, lambda x,prev: x == o or prev, False)
 
 def tokensToExprTree(tokens):
   '''
@@ -131,24 +156,22 @@ def tokensToExprTree(tokens):
           ("mul", "10", "2")
          )
   '''
-
-  operator = LL('add', 'sub', 'mul', 'div')
-  #isIdentifier = foldr(keywords, lambda x,prev: x == s and prev, False)
-
   if isEmpty(tokens):
     return empty()
 
-  if isIdentifier(first(tokens))
+  if isIdentifier(first(tokens)):
     return LL(LL('ident', first(tokens)), rest(tokens))
+  
   if isIntStr(first(tokens)):
     return LL(LL('intLit', int(first(tokens))), rest(tokens))
-  if first(tokens) in operator:
+  
+  if isOperator(first(tokens)):
+    leftPair = tokensToExprTree(rest(tokens))
+    afterLeft = first(rest(leftPair))
     return LL(LL('binOp', first(tokens), 
-                 first(tokensToExprTree(rest(tokens))), #leftTree
-                       tokensToExprTree(rest(rest(tokens)))), #right tree
-                       #unused tokens)
-
-  return tokensToExprTree(rest(tokens))
+                 first(leftPair), #left tree / operand
+                       first(tokensToExprTree(afterLeft))), #right tree / operand
+                       first(rest(tokensToExprTree(afterLeft))))#unused tokens
 
 
 def lookup(key, pairs):
@@ -166,8 +189,12 @@ def lookup(key, pairs):
     lookup("y", LL(LL("x", 5), LL("y", 10))) -> 10
     lookup(0, LL(LL(0, -100), LL(1, 23))) -> -100
   '''
-  pass
 
+  while not isEmpty(pairs):
+    if key == first(first(pairs)):
+      return first(rest(first(pairs)))
+    pairs = rest(pairs)
+  return None
 
 def evalExpr(eTree, defns, mem):
   '''
@@ -225,6 +252,11 @@ def main():
                 LL("mul", "10", "2")),
             tokensToExprTree,
             LL("add", "x", "add", "5", "3", "mul", "10", "2"))
+
+  testExact("exprTree3",
+            LL(LL('binOp', 'add', LL('ident', 'four'), LL('ident', 'five')), LL()),
+            tokensToExprTree, LL('add', 'four', 'five'))
+
 
   testExact("lookup1", 5, lookup, "x", LL(LL("a", 3), LL("x", 5)))
 
