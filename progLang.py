@@ -216,8 +216,25 @@ def evalExpr(eTree, defns, mem):
     evalExpr(first(tokensToExprTree(strToTokenList("add x 3"))),
             LL(LL("x", 5)), LL(LL(5, -25))) -> -22
   '''
-  pass
+  if first(eTree) == 'intLit':
+    return first(rest(eTree))
 
+  if first(eTree) == 'ident':
+    location = lookup(first(rest(eTree)), defns)
+    return lookup(location, mem)
+
+  if first(eTree) == 'binOp':
+    operator = first(rest(eTree))
+    left = evalExpr(first(rest(rest(eTree))), defns, mem)
+    right = evalExpr(first(rest(rest(rest(eTree)))), defns, mem)
+    if operator == 'add':
+      return left + right
+    if operator == 'sub':
+      return left - right
+    if operator == 'mul':
+      return left * right
+    return left//right
+  
 
 def main():
   testExact("tList1", LL("mul", "add", "-3", "5", "sub", "1", "-4"),
@@ -259,6 +276,7 @@ def main():
 
 
   testExact("lookup1", 5, lookup, "x", LL(LL("a", 3), LL("x", 5)))
+  testExact('lookup2', 2, lookup, 5, LL(LL(1,5),LL(5,2)))
 
   
   fimplProg1 = "mul add -3 5 sub 1 -4 "
@@ -276,8 +294,8 @@ def main():
   testExact("eval2", -22, evalExpr, 
             genTree(fimplProg2), defns2, mem2)
 
+  testExact('eval3', 321, evalExpr, first(tokensToExprTree(strToTokenList('lol x 3'))), LL(LL('lol', 5), LL('x', 6)), LL(LL(5, 321), LL(6, 123)))
 
-  # Place your additional tests above here
   runTests()
 
 if __name__ == "__main__":
