@@ -69,7 +69,7 @@ def isIdentifier(s):
   for char in s:
     if not ((char >= 'a' and char <= 'z') or (char >= 'A' and char <= 'Z')):
       return False
-  return not foldr(keywords, lambda x,found: s == x or found, False) #true if keyword found
+  return foldr(keywords, lambda x,prev: x != s and prev, True) #true if s isnt found in keyword llist
 
 
 '''
@@ -84,6 +84,18 @@ An Operator is one of:
  - "div"
  - "sub"
 '''
+
+def isIntStr(n):
+  if n == '':
+    return False
+  if n[0] == '-':
+    n = n[1:]
+  if n == '':
+    return False
+  for char in n:
+    if not (char >= 0 and char <= 9):
+      return False
+  return True
 
 def tokensToExprTree(tokens):
   '''
@@ -119,7 +131,25 @@ def tokensToExprTree(tokens):
           ("mul", "10", "2")
          )
   '''
-  pass
+
+  operator = LL('add', 'sub', 'mul', 'div')
+  #isIdentifier = foldr(keywords, lambda x,prev: x == s and prev, False)
+
+  if isEmpty(tokens):
+    return empty()
+
+  if isIdentifier(first(tokens))
+    return LL(LL('ident', first(tokens)), rest(tokens))
+  if isIntStr(first(tokens)):
+    return LL(LL('intLit', int(first(tokens))), rest(tokens))
+  if first(tokens) in operator:
+    return LL(LL('binOp', first(tokens), 
+                 first(tokensToExprTree(rest(tokens))), #leftTree
+                       tokensToExprTree(rest(rest(tokens)))), #right tree
+                       #unused tokens)
+
+  return tokensToExprTree(rest(tokens))
+
 
 def lookup(key, pairs):
   '''
@@ -173,7 +203,9 @@ def main():
   testExact("isID2", False, isIdentifier, "Foo")
   testExact("isID3", False, isIdentifier, "add")
   testExact("isID4", True, isIdentifier, "xDIM")
-
+  testExact("isID5", False, isIdentifier, "div5")
+  testExact("isID6", True, isIdentifier, "hElLo")
+  
   testExact("exprTree1", 
             LL(LL('binOp',
                   'add',
